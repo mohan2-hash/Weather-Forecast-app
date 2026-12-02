@@ -1,318 +1,1055 @@
-<!doctype html>
-<html lang="en">
-
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Live Weather</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AtmosIQ — AI-Powered Weather Intelligence & Climate Analytics Platform. Understand Weather. Explore Climate. Make Smarter Decisions." />
+  <title>AtmosIQ – AI-Powered Weather Intelligence & Climate Analytics</title>
+  <link rel="icon" type="image/png" href="weather.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Bootstrap 5.3 & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-    <link rel="stylesheet" href="./index.css">
+  <!-- App CSS -->
+  <link rel="stylesheet" href="index.css" />
 </head>
-
 <body>
-    <div class="searchBar">
-        <div class="searchBarParentDiv">
-            <input type="text" class="inputfield" placeholder="Search City">
-            <img src="./search.png" alt="" width="35px" class="searchIcon" onclick="fetchData()">
-        </div>
+
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<!-- ───────────────────────────── NAV ───────────────────────────── -->
+<nav class="atmosiq-nav" id="mainNav" aria-label="Primary navigation">
+  <div class="nav-brand" title="Understand Weather. Explore Climate. Make Smarter Decisions.">
+    <svg class="brand-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" fill="url(#logoBg)" opacity="0.18"/>
+      <path d="M14 31C11.2 31 9 28.8 9 26C9 23.4 11 21.2 13.5 21C14.7 16.4 18.9 13 24 13C29.8 13 34.5 17.5 34.9 23.2C37.2 23.7 39 25.8 39 28.2C39 31 36.8 33 34 33H14V31Z" fill="url(#cloudGrad)"/>
+      <path d="M25.5 18L20 27H25L22.5 36L30 25H24.8L25.5 18Z" fill="#fbbf24"/>
+      <defs>
+        <linearGradient id="logoBg" x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+        <linearGradient id="cloudGrad" x1="9" y1="13" x2="39" y2="33" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#a5b4fc"/>
+          <stop offset="100%" stop-color="#6366f1"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="brand-stack">
+      <span class="brand-text">AtmosIQ</span>
+      <span class="brand-tagline d-none d-xxl-block">Weather Intelligence</span>
     </div>
-    <div class="mainContentParentDiv d-flex">
-        <div class="leftDiv">
-            <div class="currentTempDiv leftChild p-3 d-flex flex-column gap-2">
-                <h6 class="m-0" id="cityName">City Name</h6>
-                <h5 class="m-0"> <span id="cityTemp">-</span> &deg;C</h5>
-                <h6 class="m-0" id="skyDesc">Sky Description</h6>
-                <hr class="line">
-                <div class="d-flex gap-2">
-                    <img src="./calendar.png" alt="" width="25px">
-                    <h6 class="m-0" id="date">Date</h6>
-                </div>
-                <div class="d-flex gap-2">
-                    <img src="./time.png" alt="" width="25px">
-                    <h6 class="m-0" id="time">Time</h6>
-                </div>
-            </div>
+  </div>
 
+  <div class="nav-tabs-wrapper" id="navTabsWrapper">
+    <ul class="nav-tabs-list" id="mainTabs" role="tablist">
+      <li><a href="#dashboard" class="nav-tab active" data-tab="dashboard" role="tab" aria-selected="true"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a></li>
+      <li><a href="#forecast" class="nav-tab" data-tab="forecast" role="tab"><i class="bi bi-calendar3-week"></i><span>Forecast</span></a></li>
+      <li><a href="#locations" class="nav-tab" data-tab="locations" role="tab"><i class="bi bi-geo-alt-fill"></i><span>Locations</span></a></li>
+      <li><a href="#maps" class="nav-tab" data-tab="maps" role="tab"><i class="bi bi-map-fill"></i><span>Maps</span></a></li>
+      <li><a href="#climate" class="nav-tab" data-tab="climate" role="tab"><i class="bi bi-graph-up-arrow"></i><span>Climate</span></a></li>
+      <li><a href="#airquality" class="nav-tab" data-tab="airquality" role="tab"><i class="bi bi-wind"></i><span>Air Quality</span></a></li>
+      <li><a href="#alerts" class="nav-tab" data-tab="alerts" role="tab"><i class="bi bi-exclamation-triangle-fill"></i><span>Alerts</span></a></li>
+      <li><a href="#assistant" class="nav-tab" data-tab="assistant" role="tab"><i class="bi bi-robot"></i><span>AI Assistant</span></a></li>
+      <li><a href="#travel" class="nav-tab" data-tab="travel" role="tab"><i class="bi bi-airplane-fill"></i><span>Travel</span></a></li>
+      <li><a href="#reports" class="nav-tab" data-tab="reports" role="tab"><i class="bi bi-file-earmark-bar-graph-fill"></i><span>Reports</span></a></li>
+      <li><a href="#settings" class="nav-tab" data-tab="settings" role="tab"><i class="bi bi-gear-fill"></i><span>Settings</span></a></li>
+    </ul>
+  </div>
 
-            <div class="nextFiveDays leftChild p-3 d-flex flex-column gap-2">
-                <h6 class="m-0" id="comingFiveDaysTitle">Coming 5 Days</h6>
-                <div id="forecastContainer" class="d-flex flex-column gap-1"></div>
-            </div>
-        </div>
+  <div class="nav-controls">
+    <button class="ctrl-btn" id="unitsToggle" title="Toggle °C/°F" aria-label="Toggle temperature units">
+      <span id="unitsLabel">°C</span>
+    </button>
+    <button class="ctrl-btn" id="themeToggle" title="Toggle Dark/Light Theme" aria-label="Toggle dark or light theme">
+      <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+    </button>
+    <button class="ctrl-btn nav-menu-btn d-lg-none" id="navMenuBtn" aria-label="Open navigation menu" aria-expanded="false">
+      <i class="bi bi-list"></i>
+    </button>
+  </div>
+</nav>
 
+<!-- Mobile Nav Drawer -->
+<div class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Mobile navigation">
+  <ul>
+    <li><a href="#dashboard" class="mobile-nav-link active" data-tab="dashboard"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
+    <li><a href="#forecast" class="mobile-nav-link" data-tab="forecast"><i class="bi bi-calendar3-week"></i> Forecast</a></li>
+    <li><a href="#locations" class="mobile-nav-link" data-tab="locations"><i class="bi bi-geo-alt-fill"></i> Locations</a></li>
+    <li><a href="#maps" class="mobile-nav-link" data-tab="maps"><i class="bi bi-map-fill"></i> Maps</a></li>
+    <li><a href="#climate" class="mobile-nav-link" data-tab="climate"><i class="bi bi-graph-up-arrow"></i> Climate Analytics</a></li>
+    <li><a href="#airquality" class="mobile-nav-link" data-tab="airquality"><i class="bi bi-wind"></i> Air Quality</a></li>
+    <li><a href="#alerts" class="mobile-nav-link" data-tab="alerts"><i class="bi bi-exclamation-triangle-fill"></i> Severe Alerts</a></li>
+    <li><a href="#assistant" class="mobile-nav-link" data-tab="assistant"><i class="bi bi-robot"></i> AI Assistant</a></li>
+    <li><a href="#travel" class="mobile-nav-link" data-tab="travel"><i class="bi bi-airplane-fill"></i> Travel Planner</a></li>
+    <li><a href="#reports" class="mobile-nav-link" data-tab="reports"><i class="bi bi-file-earmark-bar-graph-fill"></i> Reports &amp; Notifications</a></li>
+    <li><a href="#settings" class="mobile-nav-link" data-tab="settings"><i class="bi bi-gear-fill"></i> Settings</a></li>
+  </ul>
+</div>
+<div class="mobile-nav-overlay d-lg-none" id="mobileNavOverlay"></div>
 
-        <div class="rightDiv">
-            <div class="rightRow rowOne d-flex gap-2 justify-content-between align-items-center">
+<!-- ───────────────────────────── MAIN ───────────────────────────── -->
+<main class="main-content" id="mainContent">
 
-                <div class="extraMetric d-flex gap-3">
-                    <img src="./flood.png" alt="" width="35px">
-                    <div>
-                        <h6 class="m-0">Humidity</h6>
-                        <h6 class="m-0" id="humidity">-</h6>
-                    </div>
-                </div>
-                <div class="extraMetric d-flex gap-3">
-                    <img src="./wind (1).png" alt="" width="35px">
-                    <div>
-                        <h6 class="m-0">Pressure</h6>
-                        <h6 class="m-0" id="pressure">-</h6>
-                    </div>
-                </div>
-                <div class="extraMetric d-flex gap-3">
-                    <img src="./hot.png" alt="" width="35px">
-                    <div>
-                        <h6 class="m-0">Feels like</h6>
-                        <h6 class="m-0" id="feelsLike">-</h6>
-                    </div>
-                </div>
-                <div class="extraMetric d-flex gap-3">
-                    <img src="./eye.png" alt="" width="35px">
-                    <div>
-                        <h6 class="m-0">Visibility</h6>
-                        <h6 class="m-0" id="visiblity">-</h6>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="rightRow rowTwo d-flex justify-content-between align-items-center">
-                <div class="AQI rowTwoDiv p-3 d-flex flex-column gap-2">
-                    <h5>Air Quality Index (AQI)</h5>
-
-                    <div class="d-flex align-items-center justify-content-between">
-                        <img src="./wind.png" alt="" width="40px">
-                        <div class="text-center">
-                            <h6 id="co">CO</h6>
-                            <h6 id="coValue">-</h6>
-                        </div>
-                        <div class="text-center">
-                            <h6 id="so2">SO2</h6>
-                            <h6 id="so2Value">-</h6>
-                        </div>
-                        <div class="text-center">
-                            <h6 id="o3">O3</h6>
-                            <h6 id="o3Value">-</h6>
-                        </div>
-                        <div class="text-center">
-                            <h6 id="no2">NO2</h6>
-                            <h6 id="no2Value">-</h6>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="sunRise rowTwoDiv p-3 gap-2">
-                    <h5 class="m-0">Sunrise & Sunset</h5>
-
-                    <div class="d-flex justify-content-between">
-                        <div class="sunriseDiv d-flex gap-2 align-items-center">
-                            <img src="./sun (1).png" alt="" width="75px">
-                            <div class="d-flex flex-column gap-1">
-                                <h6 class="m-0">Sunrise</h6>
-                                <h5 class="m-0" id="sunriseTime">-:-- Am</h5>
-                            </div>
-                        </div>
-
-                        <div class="sunsetDiv d-flex gap-2 align-items-center">
-                            <img src="./moon.png" alt="" width="65px">
-                            <div class="d-flex flex-column gap-2">
-                                <h6 class="m-0">Sunset</h6>
-                                <h5 class="m-0" id="sunsetTime">-:-- Pm</h5>
-                            </div>
-
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="rightRow rowThree d-flex flex-column gap-2">
-                <h5 class="m-0">Today</h5>
-                <div class="d-flex justify-content-between todayTempParentDiv" id="todayTempContainer">
-                   
-                </div>
-            </div>
-
-        </div>
+  <!-- Runtime Error Boundary Banner -->
+  <div id="globalErrorBanner" class="container-fluid px-3 px-md-4 pt-2 d-none" role="alert">
+    <div class="alert alert-danger d-flex align-items-center justify-content-between mb-0">
+      <span id="globalErrorText">An unexpected error occurred.</span>
+      <button type="button" class="btn-close" id="dismissGlobalError" aria-label="Dismiss error"></button>
     </div>
+  </div>
 
+  <!-- ══════════════ DASHBOARD ══════════════ -->
+  <section class="tab-section active" id="tab-dashboard" aria-label="Main Weather Dashboard">
+    <div class="container-fluid px-3 px-md-4">
 
+      <!-- Search Bar -->
+      <div class="search-row">
+        <div class="search-wrapper">
+          <i class="bi bi-search search-icon" aria-hidden="true"></i>
+          <input type="text" id="citySearch" class="search-input" placeholder="Search city, state or country worldwide…" autocomplete="off" aria-label="Search city worldwide" />
+          <button class="locate-btn" id="locateBtn" title="Use my current location" aria-label="Detect my current location">
+            <i class="bi bi-geo-alt-fill"></i>
+          </button>
+          <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Location suggestions"></div>
+        </div>
+      </div>
 
+      <!-- Loading State -->
+      <div class="loading-overlay" id="dashLoading" style="display:none">
+        <div class="spinner-ring" role="status" aria-label="Loading"></div>
+        <p>Fetching live meteorological data…</p>
+      </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-        integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
-        integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy"
-        crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.js"
-        integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+      <!-- Error State -->
+      <div class="error-state d-none" id="dashError" role="alert">
+        <i class="bi bi-cloud-slash display-3"></i>
+        <h4>Couldn't load weather</h4>
+        <p id="dashErrorMsg">Please try searching for a city or check your network connection.</p>
+        <button class="btn-accent mt-2" id="retryWeatherBtn"><i class="bi bi-arrow-clockwise"></i> Retry</button>
+      </div>
 
-    <script>
-        function dateFormat(timestamp) {
-            const date = new Date(timestamp * 1000); // Multiply by 1000 to convert from seconds to milliseconds
-            return date.toLocaleString();// Convert to local time format and return it
-        }
+      <!-- Welcome State (before search) -->
+      <div class="welcome-state" id="welcomeState">
+        <div class="welcome-bg-art" aria-hidden="true">
+          <svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="200" cy="90" r="60" fill="url(#sunGrad)" opacity="0.35"/>
+            <ellipse cx="140" cy="130" rx="60" ry="30" fill="rgba(255,255,255,0.08)"/>
+            <ellipse cx="260" cy="130" rx="70" ry="32" fill="rgba(255,255,255,0.08)"/>
+            <ellipse cx="200" cy="140" rx="90" ry="40" fill="rgba(255,255,255,0.1)"/>
+            <defs>
+              <radialGradient id="sunGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+        <h2>Welcome to <span class="brand-gradient">AtmosIQ</span></h2>
+        <p class="welcome-tagline">Understand Weather. Explore Climate. Make Smarter Decisions.</p>
+        <p>Search any city worldwide above or use your device location to load live forecasts, weather maps, historical climate analytics, air quality, and AI insights.</p>
+        <div class="quick-cities" aria-label="Popular quick-start cities">
+          <button class="chip" data-city="Visakhapatnam">🇮🇳 Visakhapatnam</button>
+          <button class="chip" data-city="Hyderabad">🇮🇳 Hyderabad</button>
+          <button class="chip" data-city="London">🇬🇧 London</button>
+          <button class="chip" data-city="New York">🇺🇸 New York</button>
+          <button class="chip" data-city="Tokyo">🇯🇵 Tokyo</button>
+          <button class="chip" data-city="Paris">🇫🇷 Paris</button>
+        </div>
+      </div>
 
+      <!-- Weather Content -->
+      <div class="weather-content d-none" id="weatherContent">
+        <div class="row g-3">
 
-        async function fetchAQIData(lat, lon) {
-            let fetchAQIData = await fetch(`http://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=c36c94a3ad5311f7bfc00a4699d7c91f`)
-            let formattedData = await fetchAQIData.json();
-            console.log('AQI Data: ', formattedData);
-            let list = formattedData.list[0].components;
-            console.log("Line 242: ", list);
+          <!-- LEFT: Current Weather + Metrics + Sun + Hourly -->
+          <div class="col-12 col-xl-8">
 
-            $("#no2Value")[0].innerText = list.no2
+            <!-- Current Weather Hero Card -->
+            <div class="glass-card weather-hero mb-3" id="currentWeatherCard">
+              <div class="hero-top">
+                <div class="hero-location">
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h2 id="cityName" class="mb-0">–</h2>
+                    <button class="btn-icon-pill" id="heroFavToggle" title="Save to Favourites" aria-label="Toggle favourite location">
+                      <i class="bi bi-star"></i>
+                    </button>
+                    <button class="btn-icon-pill" id="heroRefreshBtn" title="Refresh data" aria-label="Refresh weather data">
+                      <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 flex-wrap mt-1">
+                    <span id="countryName" class="country-badge"></span>
+                    <span id="coordBadge" class="meta-pill"></span>
+                    <span id="tzBadge" class="meta-pill"></span>
+                  </div>
+                  <p class="live-time" id="liveTime"></p>
+                  <p class="data-updated" id="dataUpdated"></p>
+                </div>
+                <div class="hero-icon" id="heroWeatherIcon" aria-hidden="true">☀️</div>
+              </div>
+              <div class="hero-mid">
+                <div class="hero-temp">
+                  <span id="currentTemp" class="temp-big">–</span>
+                  <div class="temp-meta">
+                    <span id="weatherDesc" class="weather-desc"></span>
+                    <span id="feelsLike" class="feels-like"></span>
+                    <span id="tempMinMax" class="temp-minmax"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-            $("#o3Value")[0].innerText = list.o3
+            <!-- Metric Cards Grid -->
+            <div class="metrics-grid mb-3" id="metricsGrid">
+              <div class="metric-card glass-card">
+                <div class="metric-icon"><i class="bi bi-droplet-fill" style="color:#38bdf8"></i></div>
+                <div class="metric-info">
+                  <span class="metric-label">Humidity</span>
+                  <span class="metric-value" id="mHumidity">–</span>
+                </div>
+              </div>
+              <div class="metric-card glass-card">
+                <div class="metric-icon"><i class="bi bi-wind" style="color:#a78bfa"></i></div>
+                <div class="metric-info">
+                  <span class="metric-label">Wind</span>
+                  <span class="metric-value" id="mWind">–</span>
+                  <span class="metric-sub" id="mWindDir"></span>
+                </div>
+              </div>
+              <div class="metric-card glass-card">
+                <div class="metric-icon"><i class="bi bi-speedometer2" style="color:#34d399"></i></div>
+                <div class="metric-info">
+                  <span class="metric-label">Pressure</span>
+                  <span class="metric-value" id="mPressure">–</span>
+                </div>
+              </div>
+              <div class="metric-card glass-card">
+                <div class="metric-icon"><i class="bi bi-eye-fill" style="color:#fbbf24"></i></div>
+                <div class="metric-info">
+                  <span class="metric-label">Visibility</span>
+                  <span class="metric-value" id="mVisibility">–</span>
+                </div>
+              </div>
+              <div class="metric-card glass-card">
+                <div class="metric-icon"><i class="bi bi-sun-fill" style="color:#f97316"></i></div>
+                <div class="metric-info">
+                  <span class="metric-label">UV Index</span>
+                  <span class="metric-value" id="mUV">–</span>
+                  <span class="metric-sub" id="mUVLabel"></span>
+                </div>
+              </div>
+              <div class="metric-card glass-card">
+                <div class="metric-icon"><i class="bi bi-cloud-fill" style="color:#94a3b8"></i></div>
+                <div class="metric-info">
+                  <span class="metric-label">Cloud Cover</span>
+                  <span class="metric-value" id="mCloud">–</span>
+                </div>
+              </div>
+              <div class="metric-card glass-card">
+                <div class="metric-icon"><i class="bi bi-thermometer-half" style="color:#ec4899"></i></div>
+                <div class="metric-info">
+                  <span class="metric-label">Dew Point</span>
+                  <span class="metric-value" id="mDewPoint">–</span>
+                </div>
+              </div>
+              <div class="metric-card glass-card">
+                <div class="metric-icon"><i class="bi bi-cloud-rain-fill" style="color:#60a5fa"></i></div>
+                <div class="metric-info">
+                  <span class="metric-label">Precipitation</span>
+                  <span class="metric-value" id="mPrecip">–</span>
+                </div>
+              </div>
+            </div>
 
-            $("#coValue")[0].innerText = list.co
+            <!-- Sunrise / Sunset -->
+            <div class="glass-card sun-card mb-3" id="sunCard">
+              <h6 class="card-label"><i class="bi bi-sunrise"></i> Sunrise &amp; Sunset</h6>
+              <div class="sun-timeline">
+                <div class="sun-time">
+                  <i class="bi bi-sunrise-fill sun-icon" style="color:#fbbf24"></i>
+                  <span id="sunriseTime">–</span>
+                </div>
+                <div class="sun-arc-wrapper">
+                  <div class="sun-arc">
+                    <div class="sun-progress-dot" id="sunDot"></div>
+                  </div>
+                  <div class="day-length" id="dayLength"></div>
+                </div>
+                <div class="sun-time">
+                  <i class="bi bi-sunset-fill sun-icon" style="color:#f97316"></i>
+                  <span id="sunsetTime">–</span>
+                </div>
+              </div>
+            </div>
 
-            $("#so2Value")[0].innerText = list.so2
+            <!-- Hourly Forecast -->
+            <div class="glass-card mb-3">
+              <h6 class="card-label"><i class="bi bi-clock"></i> Hourly Forecast (Next 24 Hours)</h6>
+              <div class="hourly-scroll" id="hourlyScroll" tabindex="0" aria-label="Hourly forecast horizontal list"></div>
+            </div>
 
-        }
+          </div><!-- /col-xl-8 -->
 
-        async function nextFiveDays(lat, lon) {
+          <!-- RIGHT: 7/14-day forecast + Sidebar -->
+          <div class="col-12 col-xl-4">
 
-            const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=c36c94a3ad5311f7bfc00a4699d7c91f&units=metric`;
-            try {
-                const response = await fetch(apiUrl);
-                if (!response.ok) {
-                    throw new Error("Failed to fetch weather data");
-                }
-                const data = await response.json();
+            <!-- 7-Day / 14-Day Forecast -->
+            <div class="glass-card mb-3">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h6 class="card-label mb-0"><i class="bi bi-calendar3-week"></i> <span id="dashForecastTitle">7-Day Forecast</span></h6>
+                <div class="toggle-group compact-toggle" role="group" aria-label="Forecast range">
+                  <button class="toggle-opt active" data-dash-days="7">7D</button>
+                  <button class="toggle-opt" data-dash-days="14">14D</button>
+                </div>
+              </div>
+              <div id="sevenDayForecast"></div>
+            </div>
 
-                let dailyForecasts = {};
+            <!-- AQI Quick Summary -->
+            <div class="glass-card mb-3">
+              <h6 class="card-label"><i class="bi bi-wind"></i> Air Quality Snapshot</h6>
+              <div id="dashAqiSummary" class="d-flex align-items-center justify-content-between">
+                <span class="text-muted small">Loading AQI…</span>
+              </div>
+            </div>
 
-                // Extract unique daily data
-                data.list.forEach(item => {
-                    let date = item.dt_txt.split(" ")[0]; // Extract date only
-                    if (!dailyForecasts[date]) {
-                        dailyForecasts[date] = {
-                            temp: item.main.temp.toFixed(1), // Round temperature
-                            icon: item.weather[0].icon, // Weather icon
-                            day: new Date(date).toLocaleDateString('en-US', { weekday: 'long' }) // Get day name
-                        };
-                    }
-                });
+            <!-- Favourites -->
+            <div class="glass-card mb-3">
+              <h6 class="card-label"><i class="bi bi-star-fill" style="color:#fbbf24"></i> Favourites
+                <button class="add-fav-btn" id="addFavBtn" title="Add current city to favourites" aria-label="Add current city to favourites">
+                  <i class="bi bi-plus-circle"></i>
+                </button>
+              </h6>
+              <div id="favsList" class="sidebar-list">
+                <p class="empty-hint">No favourites yet.</p>
+              </div>
+            </div>
 
-                // Get first 5 unique days
-                let forecastHtml = "";
-                Object.keys(dailyForecasts).slice(0, 5).forEach(date => {
-                    let forecast = dailyForecasts[date];
-                    forecastHtml += `
-                        <div class="forecastRow d-flex align-items-center justify-content-between">
-                            <div class="d-flex gap-1 align-items-center">
-                                <img src="./cloud.png" alt="" width="35px">
-                                <h6 class="m-0">${forecast.temp} &deg;C</h6>
-                            </div>
-                            <h6 class="m-0">${forecast.day}</h6>
-                            <h6 class="m-0">${date}</h6>
-                        </div>
-                    `;
-                });
+            <!-- Recently Searched -->
+            <div class="glass-card mb-3">
+              <h6 class="card-label"><i class="bi bi-clock-history"></i> Recent Searches</h6>
+              <div id="recentList" class="sidebar-list">
+                <p class="empty-hint">No recent searches.</p>
+              </div>
+            </div>
 
-                document.getElementById("forecastContainer").innerHTML = forecastHtml;
+            <!-- Attribution -->
+            <div class="glass-card attribution-card">
+              <p><i class="bi bi-info-circle"></i> Weather &amp; Climate data: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Maps: OpenStreetMap &amp; RainViewer</p>
+            </div>
 
-            } catch (error) {
-                console.error(error);
-                alert("Failed to retrieve weather data. Please check your API key.");
-            }
-        }
+          </div><!-- /col-xl-4 -->
+        </div><!-- /row -->
+      </div><!-- /weatherContent -->
+    </div>
+  </section>
 
-        async function todayTemps(lat, lon) {
-            const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appidc36c94a3ad5311f7bfc00a4699d7c91f=&units=metric`;
+  <!-- ══════════════ FORECAST ══════════════ -->
+  <section class="tab-section" id="tab-forecast" aria-label="Extended Forecast">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h3><i class="bi bi-calendar3-week"></i> Extended Forecast</h3>
+          <p class="section-sub" id="forecastSubtitle">Search a city on Dashboard to inspect forecast data</p>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Extended forecast days">
+          <button class="toggle-opt active" data-forecast-days="7">7 Days</button>
+          <button class="toggle-opt" data-forecast-days="14">14 Days (Open-Meteo)</button>
+        </div>
+      </div>
 
-            try {
-                const response = await fetch(apiUrl);
-                if (!response.ok) {
-                    throw new Error("Failed to fetch weather data");
-                }
-                const data = await response.json();
+      <div class="row g-3" id="forecastContent">
+        <div class="col-12">
+          <div class="glass-card">
+            <h6 class="card-label" id="tempTrendLabel">Temperature Trend</h6>
+            <div class="chart-wrapper"><canvas id="tempTrendChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="glass-card">
+            <h6 class="card-label">Precipitation (mm/day)</h6>
+            <div class="chart-wrapper"><canvas id="precipChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="glass-card">
+            <h6 class="card-label">Max Wind Speed</h6>
+            <div class="chart-wrapper"><canvas id="windChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="glass-card">
+            <h6 class="card-label">Daily Breakdown</h6>
+            <div class="table-responsive">
+              <table class="weather-table" id="forecastTable">
+                <thead>
+                  <tr>
+                    <th>Day &amp; Date</th>
+                    <th>Condition</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Rain Prob</th>
+                    <th>Precip</th>
+                    <th>Max Wind</th>
+                    <th>Max UV</th>
+                  </tr>
+                </thead>
+                <tbody id="forecastTableBody">
+                  <tr><td colspan="8" class="text-center text-muted py-4">Load a city to view forecast details</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="glass-card">
+            <h6 class="card-label">Hourly Breakdown (Next 24 Hours Local Time)</h6>
+            <div class="table-responsive">
+              <table class="weather-table" id="hourlyTable">
+                <thead>
+                  <tr>
+                    <th>Local Time</th>
+                    <th>Temp</th>
+                    <th>Condition</th>
+                    <th>Rain %</th>
+                    <th>Humidity</th>
+                    <th>Wind</th>
+                    <th>Cloud Cover</th>
+                  </tr>
+                </thead>
+                <tbody id="hourlyTableBody">
+                  <tr><td colspan="7" class="text-center text-muted py-4">Load a city to view hourly details</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-                let todayDate = new Date().toISOString().split("T")[0]; // Get today's date (YYYY-MM-DD)
-                let todayForecasts = data.list.filter(item => item.dt_txt.startsWith(todayDate)); // Get today's data
+  <!-- ══════════════ LOCATIONS & CITY COMPARISON ══════════════ -->
+  <section class="tab-section" id="tab-locations" aria-label="Location Intelligence">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header">
+        <h3><i class="bi bi-geo-alt-fill"></i> Location Intelligence &amp; City Comparison</h3>
+        <p class="section-sub">Save multiple cities worldwide, inspect coordinates &amp; timezones, and compare live conditions side-by-side.</p>
+      </div>
 
-                // Select specific time intervals (e.g., every 3 hours from the API)
-                let selectedHours = todayForecasts.slice(0, 6); // Get first 6 hourly forecasts
+      <div class="row g-3">
+        <!-- Add / Manage Saved Cities -->
+        <div class="col-12 col-lg-4">
+          <div class="glass-card mb-3">
+            <h6 class="card-label"><i class="bi bi-plus-circle"></i> Add City to Saved List</h6>
+            <div class="position-relative mb-2">
+              <input type="text" id="locTabSearch" class="glass-input" placeholder="Search city, state, country…" autocomplete="off" />
+              <div class="search-suggestions" id="locTabSuggestions"></div>
+            </div>
+            <p class="text-muted small mb-0">Select up to 4 saved cities below to compare weather side-by-side.</p>
+          </div>
 
-                let todayHtml = "";
-                selectedHours.forEach(item => {
-                    let time = new Date(item.dt_txt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }); // Format time
-                    let temp = item.main.temp.toFixed(1); // Round temperature
-                    let icon = item.weather[0].icon; // Weather icon
+          <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="card-label mb-0"><i class="bi bi-bookmark-star-fill"></i> Saved &amp; Favourite Cities</h6>
+              <button class="btn-outline btn-xs" id="addCurrentToSavedBtn">+ Add Current</button>
+            </div>
+            <div id="savedCitiesManager" class="sidebar-list">
+              <p class="empty-hint">No saved cities yet. Search above to add cities.</p>
+            </div>
+          </div>
+        </div>
 
-                    todayHtml += `
-                        <div class="todayTemp">
-                            <h6 class="m-0">${time}</h6>
-                            <img src="./cloudy.png" alt="" width="35px">
-                            <h5>${temp}&deg;C</h5>
-                        </div>
-                    `;
-                });
+        <!-- Side-by-Side Comparison -->
+        <div class="col-12 col-lg-8">
+          <div class="glass-card mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h6 class="card-label mb-0"><i class="bi bi-columns-gap"></i> Live City Comparison</h6>
+              <button class="btn-accent btn-sm" id="compareSelectedBtn"><i class="bi bi-arrow-left-right"></i> Refresh Comparison</button>
+            </div>
+            <div id="cityComparisonGrid" class="row g-3">
+              <div class="col-12 text-center text-muted py-4">
+                Add at least 2 cities (or check them in your Saved list) to compare live weather, coordinates, and timezones.
+              </div>
+            </div>
+          </div>
 
-                document.getElementById("todayTempContainer").innerHTML = todayHtml;
+          <div class="glass-card">
+            <h6 class="card-label">Comparison Chart (Temperature &amp; Humidity)</h6>
+            <div class="chart-wrapper"><canvas id="cityCompareChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            } catch (error) {
-                console.error(error);
-                alert("Failed to retrieve weather data. Please check your API key.");
-            }
-        }
+  <!-- ══════════════ MAPS ══════════════ -->
+  <section class="tab-section" id="tab-maps" aria-label="Interactive Weather Maps">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h3><i class="bi bi-map-fill"></i> Interactive Weather Maps</h3>
+          <p class="section-sub">Live provider-backed weather layers: RainViewer Precipitation Radar &amp; Open-Meteo Regional Grid</p>
+        </div>
+        <button class="btn-outline btn-sm" id="refreshMapLayerBtn"><i class="bi bi-arrow-clockwise"></i> Refresh Layer</button>
+      </div>
 
-        async function fetchData() {
+      <!-- Layer Controls -->
+      <div class="glass-card mb-3">
+        <div class="map-controls">
+          <span class="map-control-label">Data Layer:</span>
+          <button class="map-layer-btn active" data-layer="none">Base Map</button>
+          <button class="map-layer-btn" data-layer="temp">🌡 Temperature</button>
+          <button class="map-layer-btn" data-layer="precip">🌧 Precipitation &amp; Radar</button>
+          <button class="map-layer-btn" data-layer="wind">💨 Wind Speed &amp; Dir</button>
+          <button class="map-layer-btn" data-layer="clouds">☁ Cloud Coverage</button>
+          <button class="map-layer-btn" data-layer="pressure">📊 Pressure (hPa)</button>
+        </div>
+      </div>
 
-            let cityName = document.getElementsByClassName('inputfield')[0].value;
-            let requestData = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${cityName}&appid=c36c94a3ad5311f7bfc00a4699d7c91f&units=metric`)
-            let formattedData = await requestData.json();
-            console.log("Formatted Data: ", formattedData);
+      <div class="glass-card p-0 overflow-hidden position-relative">
+        <div id="weatherMap" style="height:520px;border-radius:12px;"></div>
+      </div>
 
-            let responseCityName = formattedData.name
-            let responseTemp = formattedData.main.temp
-            let skyDescription = formattedData.weather[0].description
+      <div class="glass-card mt-3" id="mapLegend">
+        <h6 class="card-label">Map Legend &amp; Data Attribution</h6>
+        <p class="text-muted small mb-0">Select a weather data layer above to render live regional observations and radar tiles with units and timestamps.</p>
+      </div>
+    </div>
+  </section>
 
-            $('#cityName')[0].innerText = responseCityName;
-            $("#cityTemp")[0].innerText = responseTemp
-            $("#skyDesc")[0].innerText = skyDescription
-            $("#humidity")[0].innerText=formattedData.main.humidity
-            $("#pressure")[0].innerText=formattedData.main.pressure
-            $("#feelsLike")[0].innerText=formattedData.main.feels_like
-            $("#visiblity")[0].innerText=formattedData.visibility
+  <!-- ══════════════ CLIMATE ANALYTICS ══════════════ -->
+  <section class="tab-section" id="tab-climate" aria-label="Historical Weather and Climate Analytics">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header">
+        <h3><i class="bi bi-graph-up-arrow"></i> Historical Weather &amp; Climate Analytics</h3>
+        <p class="section-sub" id="climateLocationLabel">Search a city on Dashboard or select a comparison city below</p>
+      </div>
 
+      <div class="glass-card mb-3 alert-notice">
+        <i class="bi bi-database-check" style="color:var(--info)"></i>
+        <span><strong>Dataset Distinction:</strong> Historical climate data is sourced from the <strong>Open-Meteo Archive API (Copernicus ERA5 / IFS Reanalysis)</strong>, not direct airport weather-station observations or future forecasts. Recent dates have an ~5–6 day reanalysis publication lag.</span>
+      </div>
 
-            //Updating date and time
-            let properDate = dateFormat(formattedData.dt);
-            let date = properDate.split(',')[0]
-            let time = properDate.split(',')[1]
-            $("#date")[0].innerText = date;
-            $("#time")[0].innerText = time
+      <!-- Date Range + Comparison City Controls -->
+      <div class="glass-card mb-3">
+        <div class="climate-controls">
+          <div class="climate-ctrl-group">
+            <label for="climateStart">From</label>
+            <input type="date" id="climateStart" class="glass-input" />
+          </div>
+          <div class="climate-ctrl-group">
+            <label for="climateEnd">To</label>
+            <input type="date" id="climateEnd" class="glass-input" />
+          </div>
+          <div class="climate-ctrl-group position-relative" style="min-width:210px">
+            <label for="climateCompareCity">Compare With City (Optional)</label>
+            <input type="text" id="climateCompareCity" class="glass-input" placeholder="e.g. Hyderabad…" autocomplete="off" />
+            <div class="search-suggestions" id="climateCompareSugg"></div>
+          </div>
+          <button class="btn-accent" id="climateSearch">
+            <i class="bi bi-search"></i> Analyze Climate
+          </button>
+          <button class="btn-outline" id="climateDownload" disabled>
+            <i class="bi bi-download"></i> Export CSV
+          </button>
+        </div>
+      </div>
 
-            //updating sunrise and sunset
-            let sunriseTimeStamp = formattedData.sys.sunrise;
-            let sunsetTimeStamp = formattedData.sys.sunset;
-            let properSunriseTime = dateFormat(sunriseTimeStamp).split(',')[1]
-            let properSunsetTime = dateFormat(sunsetTimeStamp).split(',')[1];
+      <!-- Extreme Records Summary -->
+      <div class="row g-3 mb-3 d-none" id="climateExtremesRow">
+        <div class="col-6 col-md-4 col-lg"><div class="glass-card text-center py-3"><span class="metric-label">Highest Max</span><div class="metric-value text-danger" id="extHighTemp">–</div><small class="text-muted" id="extHighDate"></small></div></div>
+        <div class="col-6 col-md-4 col-lg"><div class="glass-card text-center py-3"><span class="metric-label">Lowest Min</span><div class="metric-value text-info" id="extLowTemp">–</div><small class="text-muted" id="extLowDate"></small></div></div>
+        <div class="col-6 col-md-4 col-lg"><div class="glass-card text-center py-3"><span class="metric-label">Wettest Day</span><div class="metric-value text-primary" id="extRain">–</div><small class="text-muted" id="extRainDate"></small></div></div>
+        <div class="col-6 col-md-6 col-lg"><div class="glass-card text-center py-3"><span class="metric-label">Peak Wind</span><div class="metric-value text-warning" id="extWind">–</div><small class="text-muted" id="extWindDate"></small></div></div>
+        <div class="col-12 col-md-6 col-lg"><div class="glass-card text-center py-3"><span class="metric-label">Mean Humidity</span><div class="metric-value text-success" id="extHumidity">–</div><small class="text-muted">Period Avg</small></div></div>
+      </div>
 
-            $("#sunriseTime")[0].innerText = properSunriseTime
-            $("#sunsetTime")[0].innerText = properSunsetTime
+      <div id="climateContent">
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="glass-card">
+              <h6 class="card-label">Daily Temperature Trends (Reanalysis)</h6>
+              <div class="chart-wrapper"><canvas id="climateTemp"></canvas></div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="glass-card">
+              <h6 class="card-label">Monthly Average Temperatures</h6>
+              <div class="chart-wrapper"><canvas id="climateMonthlyTemp"></canvas></div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="glass-card">
+              <h6 class="card-label">Monthly Rainfall Statistics (mm)</h6>
+              <div class="chart-wrapper"><canvas id="climateMonthlyRain"></canvas></div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="glass-card">
+              <h6 class="card-label">Annual Temperature &amp; Rainfall Comparison</h6>
+              <div class="chart-wrapper"><canvas id="climateAnnualChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="glass-card">
+              <h6 class="card-label">Daily Humidity &amp; Precipitation Trends</h6>
+              <div class="chart-wrapper"><canvas id="climateHumidityChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <!-- ══════════════ AIR QUALITY ══════════════ -->
+  <section class="tab-section" id="tab-airquality" aria-label="Air Quality and Environmental Monitoring">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h3><i class="bi bi-wind"></i> Air Quality &amp; Environmental Monitoring</h3>
+          <p class="section-sub" id="aqiSubtitle">Search a city on the Dashboard first</p>
+        </div>
+        <span class="meta-pill" id="aqiTimestamp">Provider: Open-Meteo CAMS</span>
+      </div>
 
-            let lat = formattedData.coord.lat;
-            let lon = formattedData.coord.lon;
+      <div class="row g-3">
+        <!-- AQI Gauge -->
+        <div class="col-12 col-md-5 col-xl-4">
+          <div class="glass-card aqi-gauge-card text-center h-100">
+            <h6 class="card-label">European Air Quality Index</h6>
+            <div class="aqi-gauge" id="aqiGauge">
+              <svg viewBox="0 0 200 120" class="gauge-svg" role="img" aria-label="AQI gauge">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#22c55e"/>
+                    <stop offset="30%" stop-color="#eab308"/>
+                    <stop offset="60%" stop-color="#f97316"/>
+                    <stop offset="80%" stop-color="#ef4444"/>
+                    <stop offset="100%" stop-color="#7c3aed"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 10 110 A 90 90 0 0 1 190 110" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="16" stroke-linecap="round"/>
+                <path id="gaugeFill" d="M 10 110 A 90 90 0 0 1 190 110" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+                <text id="gaugeNum" x="100" y="90" text-anchor="middle" font-size="32" font-weight="700" fill="var(--text-primary)" font-family="Inter">–</text>
+                <text id="gaugeLabel" x="100" y="112" text-anchor="middle" font-size="12" fill="var(--text-secondary)" font-family="Inter">EU AQI</text>
+              </svg>
+            </div>
+            <div id="aqiCategoryBadge" class="aqi-badge">–</div>
+            <p id="aqiHealthMsg" class="aqi-health-msg text-muted small mt-2">–</p>
+            <div class="mt-auto pt-2 w-100 border-top border-secondary border-opacity-25">
+              <span class="metric-label">Current UV Index</span>
+              <strong id="aqiUvVal" class="fs-5">–</strong>
+            </div>
+          </div>
+        </div>
 
-            fetchAQIData(lat, lon);
-            nextFiveDays(lat, lon);
-            todayTemps(lat, lon);
-        }
+        <!-- Pollutant Cards -->
+        <div class="col-12 col-md-7 col-xl-8">
+          <div class="pollutant-grid" id="pollutantGrid">
+            <div class="pollutant-card glass-card">
+              <div class="poll-name">PM2.5</div>
+              <div class="poll-value" id="pm25">–</div>
+              <div class="poll-unit">μg/m³</div>
+              <div class="poll-bar"><div class="poll-fill" id="pm25Bar" style="width:0%"></div></div>
+            </div>
+            <div class="pollutant-card glass-card">
+              <div class="poll-name">PM10</div>
+              <div class="poll-value" id="pm10">–</div>
+              <div class="poll-unit">μg/m³</div>
+              <div class="poll-bar"><div class="poll-fill" id="pm10Bar" style="width:0%"></div></div>
+            </div>
+            <div class="pollutant-card glass-card">
+              <div class="poll-name">NO₂ (Nitrogen Dioxide)</div>
+              <div class="poll-value" id="no2">–</div>
+              <div class="poll-unit">μg/m³</div>
+              <div class="poll-bar"><div class="poll-fill" id="no2Bar" style="width:0%"></div></div>
+            </div>
+            <div class="pollutant-card glass-card">
+              <div class="poll-name">O₃ (Ozone)</div>
+              <div class="poll-value" id="o3">–</div>
+              <div class="poll-unit">μg/m³</div>
+              <div class="poll-bar"><div class="poll-fill" id="o3Bar" style="width:0%"></div></div>
+            </div>
+            <div class="pollutant-card glass-card">
+              <div class="poll-name">SO₂ (Sulphur Dioxide)</div>
+              <div class="poll-value" id="so2">–</div>
+              <div class="poll-unit">μg/m³</div>
+              <div class="poll-bar"><div class="poll-fill" id="so2Bar" style="width:0%"></div></div>
+            </div>
+            <div class="pollutant-card glass-card">
+              <div class="poll-name">CO (Carbon Monoxide)</div>
+              <div class="poll-value" id="co">–</div>
+              <div class="poll-unit">μg/m³</div>
+              <div class="poll-bar"><div class="poll-fill" id="coBar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
 
-    </script>
+        <!-- Pollen Levels -->
+        <div class="col-12">
+          <div class="glass-card">
+            <h6 class="card-label"><i class="bi bi-flower1"></i> Pollen Levels (Regional CAMS Support)</h6>
+            <div id="pollenContainer" class="text-muted small">Load a city to view pollen data where supported by Open-Meteo (Europe regional coverage).</div>
+          </div>
+        </div>
 
+        <!-- AQI History + Forecast Chart -->
+        <div class="col-12">
+          <div class="glass-card">
+            <h6 class="card-label">Historical &amp; Current AQI Trend (Past 3 Days + Forecast)</h6>
+            <div class="chart-wrapper"><canvas id="aqiChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Health Guidance -->
+        <div class="col-12">
+          <div class="glass-card" id="aqiGuidanceCard">
+            <h6 class="card-label"><i class="bi bi-heart-pulse-fill" style="color:#ef4444"></i> Health Guidance (European AQI Standard)</h6>
+            <div id="aqiGuidanceText" class="text-muted">Load a city to see tailored health guidance.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ ALERTS CENTRE ══════════════ -->
+  <section class="tab-section" id="tab-alerts" aria-label="Severe Weather and Alert Centre">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header">
+        <h3><i class="bi bi-exclamation-triangle-fill"></i> Severe Weather &amp; Alert Centre</h3>
+        <p class="section-sub" id="alertsSubtitle">Official meteorological warning feeds + forecast threshold advisories</p>
+      </div>
+
+      <!-- Official Alerts Feed -->
+      <div class="glass-card mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <h6 class="card-label mb-0"><i class="bi bi-shield-exclamation"></i> Official Meteorological &amp; Disaster Warnings</h6>
+          <span class="meta-pill" id="officialAlertAuthority">Checking provider…</span>
+        </div>
+        <div id="officialAlertsContainer">
+          <p class="text-muted small mb-0">Load a city from Dashboard to query supported official warning sources (NOAA NWS for US, GDACS global hazards, IMD bulletin proxy / links for India).</p>
+        </div>
+      </div>
+
+      <!-- Automated Forecast Advisories -->
+      <div class="glass-card mb-3">
+        <h6 class="card-label"><i class="bi bi-activity"></i> Forecast-Based Hazard Threshold Advisories (Heatwaves, Cold Waves, Heavy Rain, Storms, Winds, Snow)</h6>
+        <div class="alert-notice p-0 pb-3">
+          <i class="bi bi-info-circle-fill" style="color:#6366f1"></i>
+          <span>These advisories are computed locally from Open-Meteo 7-day forecast thresholds and <strong>do not replace official national meteorological warnings</strong>.</span>
+        </div>
+        <div id="alertsContainer">
+          <div class="text-center text-muted py-4">
+            <i class="bi bi-bell-slash display-5"></i>
+            <p class="mt-2 mb-0">Load a city from Dashboard to evaluate forecast hazard thresholds.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ AI ASSISTANT ══════════════ -->
+  <section class="tab-section" id="tab-assistant" aria-label="AtmosIQ AI Weather Assistant">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h3><i class="bi bi-robot"></i> AtmosIQ Assistant</h3>
+          <p class="section-sub">Context-aware meteorological assistant grounded in live retrieved data</p>
+        </div>
+        <span class="meta-pill" id="assistantDataStamp">No city loaded yet</span>
+      </div>
+
+      <div class="chat-layout">
+        <div class="glass-card chat-card">
+          <div class="chat-messages" id="chatMessages" aria-live="polite">
+            <div class="chat-msg assistant">
+              <div class="chat-avatar"><i class="bi bi-robot"></i></div>
+              <div class="chat-bubble">
+                <p>👋 Hello! I'm <strong>AtmosIQ Assistant</strong>. I use live weather, air quality, and historical climate data retrieved for your city — never fabricated measurements.</p>
+                <p>Ask me about rain tomorrow, compare two cities (e.g., Visakhapatnam and Hyderabad), historical rainfall patterns, UV index, or meteorology concepts!</p>
+                <p class="chat-time">AtmosIQ Assistant · Grounded Mode</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-chips" id="chatChips">
+            <button class="chip" data-q="Will it rain in my city tomorrow?">🌧 Rain tomorrow?</button>
+            <button class="chip" data-q="Compare weather in Visakhapatnam and Hyderabad">⚖️ Visakhapatnam vs Hyderabad</button>
+            <button class="chip" data-q="Why does humidity make the temperature feel higher?">💧 Humidity &amp; feels-like?</button>
+            <button class="chip" data-q="What is the difference between precipitation and rainfall?">🌦 Precip vs rainfall?</button>
+            <button class="chip" data-q="Explain today's UV index">☀️ Today's UV index?</button>
+            <button class="chip" data-q="What is the historical rainfall pattern in this city?">📊 Historical rainfall?</button>
+            <button class="chip" data-q="Is tomorrow suitable for outdoor activities?">🏃 Outdoor tomorrow?</button>
+            <button class="chip" data-q="Explain the current weather conditions in simple language">🌤 Simple summary</button>
+          </div>
+
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Ask about weather, forecasts, city comparisons, or climate…" aria-label="Ask AtmosIQ Assistant" />
+            <button class="chat-send-btn" id="chatSendBtn" aria-label="Send message">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+
+          <div class="chat-api-notice" id="chatApiNotice">
+            <i class="bi bi-info-circle"></i> Running in <strong>Smart Grounded Demo Mode</strong> (live Open-Meteo data + science Q&amp;A). Configure <code>GEMINI_API_KEY</code> in server <code>.env</code> or enter an optional session-only key in <a href="#settings" data-tab="settings">Settings</a> for LLM responses.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ TRAVEL PLANNER ══════════════ -->
+  <section class="tab-section" id="tab-travel" aria-label="Travel Weather Planner">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header">
+        <h3><i class="bi bi-airplane-fill"></i> Travel Weather Planner</h3>
+        <p class="section-sub">Compare origin and destination forecasts (up to 14 days), packing tips, and weather warnings</p>
+      </div>
+
+      <div class="glass-card mb-3">
+        <div class="travel-controls">
+          <div class="travel-input-group">
+            <label for="travelOrigin"><i class="bi bi-house-door"></i> Origin City (Optional)</label>
+            <div class="travel-search-wrap">
+              <input type="text" id="travelOrigin" class="glass-input" placeholder="Origin city…" autocomplete="off" />
+              <div class="search-suggestions" id="travelOriginSugg"></div>
+            </div>
+          </div>
+          <div class="travel-input-group">
+            <label for="travelDest1"><i class="bi bi-geo-alt"></i> Destination 1</label>
+            <div class="travel-search-wrap">
+              <input type="text" id="travelDest1" class="glass-input" placeholder="Destination city…" autocomplete="off" />
+              <div class="search-suggestions" id="travelSugg1"></div>
+            </div>
+          </div>
+          <div class="travel-input-group">
+            <label for="travelDest2"><i class="bi bi-geo-alt"></i> Destination 2 (Optional)</label>
+            <div class="travel-search-wrap">
+              <input type="text" id="travelDest2" class="glass-input" placeholder="Compare 2nd destination…" autocomplete="off" />
+              <div class="search-suggestions" id="travelSugg2"></div>
+            </div>
+          </div>
+          <div class="travel-input-group" style="max-width:190px">
+            <label for="travelDate"><i class="bi bi-calendar-event"></i> Travel Date</label>
+            <input type="date" id="travelDate" class="glass-input" />
+          </div>
+          <button class="btn-accent" id="travelSearch">
+            <i class="bi bi-search"></i> Plan &amp; Compare
+          </button>
+        </div>
+        <p class="text-muted small mt-2 mb-0"><i class="bi bi-info-circle"></i> Disclaimer: Travel weather planner provides meteorological forecasts only and does not compute road traffic, aviation delays, or physical route safety.</p>
+      </div>
+
+      <div id="travelResults" class="row g-3">
+        <div class="col-12">
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-airplane display-4"></i>
+            <p class="mt-3">Enter your origin, destination(s), and travel date to compare weather conditions and packing advice.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ REPORTS & NOTIFICATIONS ══════════════ -->
+  <section class="tab-section" id="tab-reports" aria-label="Weather Reports and Notifications">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header">
+        <h3><i class="bi bi-file-earmark-bar-graph-fill"></i> Weather Reports &amp; Notifications</h3>
+        <p class="section-sub">Generate printable PDF / CSV meteorological reports and configure browser alert notifications</p>
+      </div>
+
+      <div class="row g-3">
+        <!-- Reports Generator -->
+        <div class="col-12 col-xl-7">
+          <div class="glass-card mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h6 class="card-label mb-0"><i class="bi bi-printer-fill"></i> Report Generator</h6>
+              <div class="d-flex gap-2 flex-wrap">
+                <button class="btn-accent btn-sm" id="genDailyReportBtn">Daily Report</button>
+                <button class="btn-accent btn-sm" id="genWeeklyReportBtn">Weekly Summary</button>
+                <button class="btn-outline btn-sm" id="exportReportCsvBtn" disabled><i class="bi bi-filetype-csv"></i> CSV</button>
+                <button class="btn-outline btn-sm" id="printReportPdfBtn" disabled><i class="bi bi-file-earmark-pdf"></i> Print / Save PDF</button>
+              </div>
+            </div>
+            <div id="reportPreviewContainer" class="report-sheet">
+              <p class="text-muted text-center py-4 mb-0">Load a city on the Dashboard, then choose <strong>Daily Report</strong> or <strong>Weekly Summary</strong> to preview and export.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications Preferences -->
+        <div class="col-12 col-xl-5">
+          <div class="glass-card">
+            <h6 class="card-label"><i class="bi bi-bell-fill"></i> Weather Notification Preferences</h6>
+            <div class="alert-notice p-0 pb-3">
+              <i class="bi bi-shield-check" style="color:var(--info)"></i>
+              <span>Browser notifications require your explicit permission and work only while AtmosIQ is open (persistent background alerts when closed require a push backend/service worker).</span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button class="btn-accent btn-sm" id="requestNotifPermBtn"><i class="bi bi-bell"></i> Enable Browser Notifications</button>
+              <button class="btn-outline btn-sm" id="testNotifBtn"><i class="bi bi-check2-circle"></i> Evaluate &amp; Test Now</button>
+              <span class="meta-pill" id="notifPermStatus">Status: Unknown</span>
+            </div>
+
+            <div class="notif-list">
+              <label class="notif-toggle-row">
+                <span>🌧️ Rain Notifications (≥ 60% prob)</span>
+                <input type="checkbox" id="notifRain" class="form-check-input" checked />
+              </label>
+              <label class="notif-toggle-row">
+                <span>🌊 Heavy Rainfall Warnings (≥ 30 mm)</span>
+                <input type="checkbox" id="notifHeavyRain" class="form-check-input" checked />
+              </label>
+              <label class="notif-toggle-row">
+                <span>⛈️ Severe Weather Notifications</span>
+                <input type="checkbox" id="notifSevere" class="form-check-input" checked />
+              </label>
+              <label class="notif-toggle-row">
+                <span>📅 Daily Weather Summaries</span>
+                <input type="checkbox" id="notifDaily" class="form-check-input" />
+              </label>
+              <label class="notif-toggle-row">
+                <span>🌡️ Temperature Threshold Alerts</span>
+                <input type="checkbox" id="notifTemp" class="form-check-input" />
+              </label>
+              <div class="row g-2 mt-1">
+                <div class="col-6">
+                  <label class="small text-muted" for="notifTempHigh">High Limit (°C)</label>
+                  <input type="number" id="notifTempHigh" class="glass-input" value="35" />
+                </div>
+                <div class="col-6">
+                  <label class="small text-muted" for="notifTempLow">Low Limit (°C)</label>
+                  <input type="number" id="notifTempLow" class="glass-input" value="5" />
+                </div>
+              </div>
+            </div>
+            <button class="btn-accent mt-3 w-100 justify-content-center" id="saveNotifPrefsBtn">Save Notification Preferences</button>
+            <div id="notifPreviewResults" class="mt-3 small text-muted"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SETTINGS ══════════════ -->
+  <section class="tab-section" id="tab-settings" aria-label="Settings">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="section-header">
+        <h3><i class="bi bi-gear-fill"></i> Settings</h3>
+      </div>
+
+      <div class="row g-3 justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-6">
+
+          <!-- AI Settings -->
+          <div class="glass-card settings-section mb-3">
+            <h6 class="settings-title"><i class="bi bi-robot" style="color:#6366f1"></i> AI Configuration (Session-Safe)</h6>
+            <div class="setting-row">
+              <label for="geminiKey">Optional Session-Only Gemini API Key</label>
+              <div class="api-key-input-wrap">
+                <input type="password" id="geminiKey" class="glass-input" placeholder="Kept in memory only — never saved to browser storage…" autocomplete="off" />
+                <button class="ctrl-btn" id="toggleKeyVisibility" aria-label="Toggle API key visibility"><i class="bi bi-eye"></i></button>
+              </div>
+              <small class="text-muted">Security: AtmosIQ <strong>never stores API keys in localStorage or cookies</strong>. For persistent AI, configure <code>GEMINI_API_KEY</code> in the Node server's <code>.env</code> file.</small>
+              <div id="backendStatusBadge" class="small text-muted mt-1">Checking backend server status…</div>
+            </div>
+            <button class="btn-accent mt-2" id="saveGeminiKey">Apply Session Key</button>
+          </div>
+
+          <!-- Units Settings -->
+          <div class="glass-card settings-section mb-3">
+            <h6 class="settings-title"><i class="bi bi-rulers" style="color:#34d399"></i> Units &amp; Measurement</h6>
+            <div class="setting-row">
+              <label>Temperature &amp; Distance</label>
+              <div class="toggle-group">
+                <button class="toggle-opt active" data-unit="celsius">°C Metric</button>
+                <button class="toggle-opt" data-unit="fahrenheit">°F Imperial</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <label>Wind Speed</label>
+              <div class="toggle-group">
+                <button class="toggle-opt active" data-wind="kmh">km/h</button>
+                <button class="toggle-opt" data-wind="mph">mph</button>
+                <button class="toggle-opt" data-wind="ms">m/s</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Appearance -->
+          <div class="glass-card settings-section mb-3">
+            <h6 class="settings-title"><i class="bi bi-palette-fill" style="color:#f59e0b"></i> Appearance</h6>
+            <div class="setting-row">
+              <label>Theme</label>
+              <div class="toggle-group">
+                <button class="toggle-opt active" data-theme-opt="dark"><i class="bi bi-moon-stars-fill"></i> Dark</button>
+                <button class="toggle-opt" data-theme-opt="light"><i class="bi bi-sun-fill"></i> Light</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Default Location -->
+          <div class="glass-card settings-section mb-3">
+            <h6 class="settings-title"><i class="bi bi-geo-alt-fill" style="color:#ef4444"></i> Default Location</h6>
+            <div class="setting-row">
+              <label for="defaultLocation">Default City on Startup</label>
+              <input type="text" id="defaultLocation" class="glass-input" placeholder="e.g. Visakhapatnam, London, New York…" />
+            </div>
+            <button class="btn-accent mt-2" id="saveDefaultLocation">Save Default Location</button>
+          </div>
+
+          <!-- Data Management -->
+          <div class="glass-card settings-section mb-3">
+            <h6 class="settings-title"><i class="bi bi-database-fill" style="color:#94a3b8"></i> Data Management</h6>
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn-outline" id="clearFavourites"><i class="bi bi-star"></i> Clear Favourites</button>
+              <button class="btn-outline" id="clearRecent"><i class="bi bi-clock-history"></i> Clear History</button>
+              <button class="btn-danger" id="clearAllData"><i class="bi bi-trash3-fill"></i> Reset All Data</button>
+            </div>
+          </div>
+
+          <!-- About -->
+          <div class="glass-card settings-section">
+            <h6 class="settings-title"><i class="bi bi-info-circle-fill" style="color:#6366f1"></i> About AtmosIQ</h6>
+            <p class="text-muted small mb-1">Version 2.0.0 — AI-Powered Weather Intelligence &amp; Climate Analytics Platform</p>
+            <p class="text-muted small mb-1">Forecasts, Reanalysis &amp; AQI: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p>
+            <p class="text-muted small mb-1">Radar &amp; Maps: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>, <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet.js</a> &amp; <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a></p>
+            <p class="text-muted small mb-0">Official Alerts: NOAA NWS, GDACS, IMD / NDMA SACHET</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast Notification -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="atmosToast" class="toast atmosiq-toast align-items-center" role="status" aria-live="polite">
+    <div class="d-flex">
+      <div class="toast-body" id="toastBody">Message</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
 </body>
-
 </html>
