@@ -1763,9 +1763,9 @@ const NotificationsController = {
 
     if (fireBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       if (triggers.length > 0) {
-        triggers.slice(0, 2).forEach(t => new Notification(t.title, { body: t.body, icon: 'weather.png' }));
+        triggers.slice(0, 2).forEach(t => new Notification(t.title, { body: t.body, icon: 'assets/favicon.svg' }));
       } else {
-        new Notification(`AtmosIQ: ${loc.name}`, { body: 'No weather alert rules currently triggered.', icon: 'weather.png' });
+        new Notification(`AtmosIQ: ${loc.name}`, { body: 'No weather alert rules currently triggered.', icon: 'assets/favicon.svg' });
       }
     }
   }

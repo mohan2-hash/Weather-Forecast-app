@@ -9,6 +9,16 @@
 </p>
 
 <p align="center">
+  <a href="https://mohan2-hash.github.io/Weather-Forecast-app/" target="_blank">
+    <img src="https://img.shields.io/badge/Live%20Demo-Open%20AtmosIQ-6366f1?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Demo" />
+  </a>
+</p>
+
+<p align="center">
+  <strong>🌐 Live Demo:</strong> <a href="https://mohan2-hash.github.io/Weather-Forecast-app/">https://mohan2-hash.github.io/Weather-Forecast-app/</a>
+</p>
+
+<p align="center">
   <a href="#1-project-overview">Overview</a> •
   <a href="#2-product-screenshots">Screenshots</a> •
   <a href="#3-main-features">Features</a> •
@@ -23,7 +33,9 @@
 
 ## 1. Project Overview
 
-**AtmosIQ** is a production-quality weather intelligence and climate analytics platform evolved from the original [`mohan2-hash/Weather-Forecast-app`](https://github.com/mohan2-hash/Weather-Forecast-app) repository. Preserving the zero-framework vanilla HTML/CSS/JS + Bootstrap 5 architecture and original image assets, it resolves legacy issues (removed hardcoded API keys, fixed malformed forecast endpoints, added timezone-accurate wall-clock formatting) and expands the application into a modular 11-module meteorological platform powered by live, source-attributed APIs.
+**AtmosIQ** is a production-quality weather intelligence and climate analytics platform evolved from [`mohan2-hash/Weather-Forecast-app`](https://github.com/mohan2-hash/Weather-Forecast-app). Keeping the fast, zero-framework HTML/CSS/JS + Bootstrap 5 architecture, legacy unused files were cleaned out and the application was rebuilt into a modular 11-module meteorological platform powered by live, source-attributed APIs.
+
+> **Live Demo**: [https://mohan2-hash.github.io/Weather-Forecast-app/](https://mohan2-hash.github.io/Weather-Forecast-app/) *(auto-deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) once GitHub Pages source is set to **GitHub Actions** in repository Settings → Pages).*
 
 ### What Was Upgraded from `Weather-Forecast-app`
 - **Security & Provider Architecture**: Replaced hardcoded OpenWeatherMap keys with modular, keyless [Open-Meteo](https://open-meteo.com/) APIs, [RainViewer](https://www.rainviewer.com/) radar, [NOAA NWS](https://www.weather.gov/documentation/services-web-api) / [GDACS](https://www.gdacs.org/) / IMD alerts, and an optional zero-dependency Node.js backend ([`server.js`](server.js)) keeping `GEMINI_API_KEY` strictly server-side.
@@ -96,7 +108,10 @@ AtmosIQ/
 ├── docs/
 │   ├── banner.svg              # Project banner graphic
 │   └── screenshots/            # Verified screenshots of the working application
-└── *.png & src/                # Preserved original weather icon assets
+├── assets/
+│   └── favicon.svg             # AtmosIQ vector app icon
+└── .github/workflows/
+    └── pages.yml               # Automated lint, test, build & GitHub Pages deployment
 ```
 
 ### Architectural Highlights
@@ -196,12 +211,17 @@ Test coverage in [`tests/atmosiq.test.js`](tests/atmosiq.test.js) verifies:
 
 ## 11. Deployment Instructions
 
-### Option A: Static Hosting (GitHub Pages, Netlify, Vercel, Cloudflare Pages)
+### Option A: GitHub Pages (Automated Live Demo)
+1. In your GitHub repository, open **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Every push to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (`npm run lint`, `npm test`, `npm run build`) and publishes `dist/` to `https://mohan2-hash.github.io/Weather-Forecast-app/`.
+
+### Option B: Static Hosting (Netlify, Vercel, Cloudflare Pages)
 1. Run `npm run build` to generate the self-contained static bundle in `dist/`.
-2. Deploy the `dist/` folder (or the repository root directly) to any static host.
+2. Deploy the `dist/` folder to any static host.
 3. All weather, 14-day forecast, maps, climate analytics, air quality, travel, reports, notifications, and Smart Grounded Assistant features work with zero server required.
 
-### Option B: Full-Stack Node.js Hosting (Render, Railway, Fly.io, VPS)
+### Option C: Full-Stack Node.js Hosting (Render, Railway, Fly.io, VPS)
 1. Set environment variables (`PORT`, `GEMINI_API_KEY`, optional `GEMINI_MODEL`) in your hosting provider dashboard.
 2. Start command: `npm start` (`node server.js`).
 3. Verify server readiness at `/api/health`.
