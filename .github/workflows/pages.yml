@@ -1,4 +1,4 @@
-name: Deploy AtmosIQ to GitHub Pages
+name: CI & Deploy AtmosIQ to GitHub Pages
 
 on:
   push:
@@ -17,6 +17,8 @@ concurrency:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,14 +26,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Lint & Test
+      - name: Lint, Test & Build
         run: |
           npm run lint
           npm test
           npm run build
       - name: Setup Pages
+        id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
+      - name: Pages Enablement Notice
+        if: steps.pages.outcome != 'success'
+        run: echo "::notice title=Enable GitHub Pages::To publish the live demo URL, open Repository Settings -> Pages -> Build and deployment -> Source -> GitHub Actions, then re-run this workflow."
       - name: Upload artifact
+        if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
@@ -41,6 +49,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     needs: test-and-build
+    if: needs.test-and-build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to GitHub Pages

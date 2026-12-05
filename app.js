@@ -1857,8 +1857,14 @@ const SettingsController = {
   async checkBackend() {
     const badge = document.getElementById('backendStatusBadge');
     const notice = document.getElementById('chatApiNotice');
-    if (window.location.protocol === 'file:') {
-      if (badge) badge.textContent = 'Running in standalone static mode (no Node backend detected).';
+    const host = window.location.hostname || '';
+    const isStaticHost = window.location.protocol === 'file:' ||
+      host.endsWith('.github.io') ||
+      host.endsWith('.netlify.app') ||
+      host.endsWith('.vercel.app') ||
+      host.endsWith('.pages.dev');
+    if (isStaticHost) {
+      if (badge) badge.textContent = 'Running in static web mode (no Node backend required).';
       return;
     }
     try {
